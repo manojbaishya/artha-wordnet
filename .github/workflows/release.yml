@@ -62,8 +62,11 @@ jobs:
       - name: Determine version
         id: version
         run: |
-          VERSION=${GITHUB_REF_NAME#v}
-          if [ -z "$VERSION" ]; then VERSION=${{ github.event.inputs.version }}; fi
+          VERSION=${GITHUB_REF_NAME#releases/v}
+          if [ "$VERSION" = "$GITHUB_REF_NAME" ]; then
+            VERSION=${{ github.event.inputs.version }}
+          fi
+          if [ -z "$VERSION" ]; then VERSION=main; fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Produce source tarball + sha256
@@ -106,8 +109,11 @@ jobs:
       - name: Determine version
         id: version
         run: |
-          VERSION=${GITHUB_REF_NAME#v}
-          if [ -z "$VERSION" ]; then VERSION=${{ github.event.inputs.version }}; fi
+          VERSION=${GITHUB_REF_NAME#releases/v}
+          if [ "$VERSION" = "$GITHUB_REF_NAME" ]; then
+            VERSION=${{ github.event.inputs.version }}
+          fi
+          if [ -z "$VERSION" ]; then VERSION=main; fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Build Flatpak bundle
@@ -137,10 +143,13 @@ jobs:
       - name: Determine version
         id: version
         run: |
-          VERSION=${GITHUB_REF_NAME#v}
-          if [ -z "$VERSION" ]; then VERSION=${{ github.event.inputs.version }}; fi
+          VERSION=${GITHUB_REF_NAME#releases/v}
+          if [ "$VERSION" = "$GITHUB_REF_NAME" ]; then
+            VERSION=${{ github.event.inputs.version }}
+          fi
+          if [ -z "$VERSION" ]; then VERSION=main; fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=releases/v${VERSION}" >> "$GITHUB_OUTPUT"
           case "$VERSION" in
             *-rc*|*-beta*|*-alpha*) echo "prerelease=true" ;;
             *) echo "prerelease=false" ;;
