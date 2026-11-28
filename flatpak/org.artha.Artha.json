@@ -10,7 +10,9 @@
         "--socket=x11",
         "--device=dri",
         "--talk-name=org.freedesktop.Notifications",
-        "--own-name=org.artha.unique"
+        "--talk-name=org.kde.StatusNotifierWatcher",
+        "--own-name=org.artha.unique",
+        "--own-name=org.artha.StatusNotifierItem"
     ],
     "cleanup": [
         "/bin/xmake",

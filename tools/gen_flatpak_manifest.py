@@ -57,10 +57,16 @@ FINISH_ARGS = [
     "--device=dri",
     # desktop notifications: artha dlopens libnotify at runtime
     "--talk-name=org.freedesktop.Notifications",
+    # StatusNotifierItem tray icon (org.kde.StatusNotifierItem / Watcher).
+    # Required for the tray icon to appear under desktops that run a
+    # StatusNotifierWatcher (e.g. Cinnamon, KDE, Ayatana).
+    "--talk-name=org.kde.StatusNotifierWatcher",
     # single-instance support (org.artha.unique bus name + broadcast signal).
     # NB: do not add a separate --talk-name for the same name: flatpak's
     # finish-stage applies both flags to one policy key and the last wins.
     "--own-name=org.artha.unique",
+    # StatusNotifierItem bus name owned by artha so the watcher can find it.
+    "--own-name=org.artha.StatusNotifierItem",
 ]
 
 
