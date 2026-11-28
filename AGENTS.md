@@ -167,9 +167,9 @@ CI gates: `Host build + smoke (ubuntu-24.04, GTK 4.14)`, `clang-tidy lint (non-b
 
 ## 12. Release artifacts (GitHub Release)
 
-Release artifacts are produced by `.github/workflows/release.yml`, triggered on push of tags matching `v*`:
+Release artifacts are produced by `.github/workflows/release.yml`, triggered on push of tags matching `releases/v*`:
 
-1. **Tag push** — push a tag `vX.Y.Z` (e.g. `v1.1.0-rc1`) to trigger the workflow.
+1. **Tag push** — push a tag `releases/vX.Y.Z` (e.g. `releases/v1.1.0-rc1`) to trigger the workflow.
 2. **Build + stage** — xmake release build, `task install` into `sandbox/stage`, unit + integration tests run.
 3. **Source tarball + sha256** — `artha-X.Y.Z.tar.gz` of `sandbox/stage` + `.sha256` checksum, uploaded as release asset.
 4. **Flatpak bundle** — built with flatpak-builder (GNOME 51), `org.artha.Artha.flatpak` uploaded as release asset.
@@ -181,7 +181,7 @@ Release artifacts are produced by `.github/workflows/release.yml`, triggered on 
 main --(cut)--> release/v-Y26.M11.W{n}
                   |  stabilise via PRs
                   v
-              main --(merge commit)--> tag vX.Y.Z --> release.yml --> GitHub Release
+              main --(merge commit)--> tag releases/vX.Y.Z --> release.yml --> GitHub Release
 ```
 
 - `release/v-*` branches are protected: PR-required, CI status checks must pass.
@@ -191,7 +191,7 @@ main --(cut)--> release/v-Y26.M11.W{n}
 
 ### Dry-run
 
-Before a real release, test `release.yml` on a throwaway tag (e.g. `v0.0.1-smoke`), verify assets upload, then delete the tag and release.
+Before a real release, test `release.yml` on a throwaway tag (e.g. `releases/v0.0.1-smoke`), verify assets upload, then delete the tag and release.
 
 ### Version single source of truth
 
