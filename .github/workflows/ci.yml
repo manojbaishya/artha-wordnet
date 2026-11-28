@@ -105,7 +105,7 @@ jobs:
 
       - name: Install ruff
         run: |
-          curl -sSf https://astral.sh/ruff/install.sh | sh -s -- --version 0.17.4
+          curl -sSfL https://astral.sh/ruff/install.sh | sh -s
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           ruff --version
 
