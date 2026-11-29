@@ -67,11 +67,13 @@ install -Dm755 "$STAGE/bin/artha" "$APPDIR/usr/bin/artha"
 # share/applications, share/icons/hicolor/..., share/man/man1, ...)
 cp -a "$STAGE/share/." "$APPDIR/usr/share/"
 
-# desktop file + icon at AppDir root (appimagetool desktop integration)
+# desktop file + icon at AppDir root (appimagetool desktop integration).
+# appimagetool looks for <desktop Icon>.png at the AppDir root; the desktop
+# file declares Icon=org.artha.Artha, so name it accordingly.
 install -Dm644 "$APPDIR/usr/share/applications/org.artha.Artha.desktop" \
                "$APPDIR/artha.desktop"
 install -Dm644 "$APPDIR/usr/share/icons/hicolor/128x128/apps/org.artha.Artha.png" \
-               "$APPDIR/artha.png"
+               "$APPDIR/org.artha.Artha.png"
 
 # ---------------------------------------------------------------------------
 # 3. Bundle WordNet dictionary data
