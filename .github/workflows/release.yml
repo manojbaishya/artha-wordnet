@@ -132,9 +132,61 @@ jobs:
           name: flatpak-bundle-${{ steps.version.outputs.version }}
           path: org.artha.Artha.flatpak
 
+  appimage-bundle:
+    name: Build AppImage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config python3 curl ca-certificates \
+            libgtk-4-dev libglib2.0-dev libx11-dev \
+            wordnet wordnet-dev
+
+      - name: Install pinned xmake from deps.json
+        run: |
+          python3 - <<'PY'
+          import json, hashlib, urllib.request
+          tool = json.load(open("deps.json"))["build_tool"]["xmake"]
+          body = urllib.request.urlopen(tool["url"]).read()
+          digest = hashlib.sha256(body).hexdigest()
+          if digest != tool["sha256"]:
+              raise SystemExit(f"xmake sha256 mismatch: {digest} != {tool['sha256']}")
+          open("/tmp/xmake", "wb").write(body)
+          PY
+          sudo install -m 0755 /tmp/xmake /usr/local/bin/xmake
+          mkdir -p "$HOME/.artha-cache/xmake-3.1.2/bin"
+          install -m 0755 /tmp/xmake "$HOME/.artha-cache/xmake-3.1.2/bin/xmake"
+          xmake --version
+
+      - name: Determine version
+        id: version
+        run: |
+          VERSION=${GITHUB_REF_NAME#releases/v}
+          if [ "$VERSION" = "$GITHUB_REF_NAME" ]; then
+            VERSION=${{ github.event.inputs.version }}
+          fi
+          if [ -z "$VERSION" ]; then VERSION=main; fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build AppImage
+        run: |
+          VERSION=${{ steps.version.outputs.version }}
+          PATH=/usr/bin:$PATH ./tools/appimage.sh "$VERSION"
+
+      - name: Upload AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: appimage-bundle-${{ steps.version.outputs.version }}
+          path: sandbox/appimage/Artha-*-x86_64.AppImage
+
   release:
     name: Create GitHub Release + upload assets
-    needs: [source-artifacts, flatpak-bundle]
+    needs: [source-artifacts, flatpak-bundle, appimage-bundle]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -167,9 +219,15 @@ jobs:
           name: flatpak-bundle-${{ steps.version.outputs.version }}
           path: flatpak-bundle
 
+      - name: Download AppImage
+        uses: actions/download-artifact@v4
+        with:
+          name: appimage-bundle-${{ steps.version.outputs.version }}
+          path: appimage-bundle
+
       - name: List downloaded assets
         run: |
-          ls -la source-artifacts/ flatpak-bundle/
+          ls -la source-artifacts/ flatpak-bundle/ appimage-bundle/
 
       - name: Create GitHub Release + upload assets
         env:
@@ -184,4 +242,5 @@ jobs:
           gh release create "$TAG" "${ARGS[@]}" \
             source-artifacts/artha-${VERSION}.tar.gz \
             source-artifacts/artha-${VERSION}.tar.gz.sha256 \
-            flatpak-bundle/org.artha.Artha.flatpak
+            flatpak-bundle/org.artha.Artha.flatpak \
+            appimage-bundle/Artha-${VERSION}-x86_64.AppImage
